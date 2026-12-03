@@ -1118,6 +1118,18 @@ def wait_for_child_metadata(
         time.sleep(min(poll_interval, remaining))
 
 
+def matches_native_acceptance_token(message: str | None) -> bool:
+    if not isinstance(message, str):
+        return False
+    cleaned = (
+        message.strip()
+        .rstrip(".。!！,，;；:：")
+        .strip("`\"' \t\r\n")
+        .rstrip(".。!！,，;；:：")
+    )
+    return cleaned == "NATIVE_DEEPSEEK_OK"
+
+
 def native_test(paths: Paths, codex_bin: str, selected_model: str) -> dict[str, Any]:
     parent_model = choose_parent_model(paths)
     env = dict(os.environ)
@@ -1186,7 +1198,7 @@ def native_test(paths: Paths, codex_bin: str, selected_model: str) -> dict[str, 
         "reasoning_effort": EFFORT,
         "agent_role": ROLE,
     }
-    if len(child_ids) != 1 or child_message != "NATIVE_DEEPSEEK_OK" or metadata != expected:
+    if len(child_ids) != 1 or not matches_native_acceptance_token(child_message) or metadata != expected:
         raise ManagerError(
             "native_route_mismatch",
             "原生子 Agent 路由验收证据不完整或不符合 DeepSeek 配置。",

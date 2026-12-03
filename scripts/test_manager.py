@@ -384,6 +384,61 @@ class ManagerTests(unittest.TestCase):
             self.assertEqual(result["child_id"], "child-123")
             self.assertEqual({key: result[key] for key in expected}, expected)
 
+    def test_native_test_accepts_trailing_punctuation_and_rejects_extra_words(self) -> None:
+        self.assertTrue(manager.matches_native_acceptance_token("NATIVE_DEEPSEEK_OK"))
+        self.assertTrue(manager.matches_native_acceptance_token("NATIVE_DEEPSEEK_OK."))
+        self.assertTrue(manager.matches_native_acceptance_token("NATIVE_DEEPSEEK_OK。"))
+        self.assertTrue(manager.matches_native_acceptance_token("`NATIVE_DEEPSEEK_OK`."))
+        self.assertFalse(manager.matches_native_acceptance_token("NATIVE_DEEPSEEK_OK extra"))
+        self.assertFalse(manager.matches_native_acceptance_token(None))
+
+        with tempfile.TemporaryDirectory() as directory:
+            paths = manager.resolve_paths(directory)
+            paths.config.parent.mkdir(parents=True, exist_ok=True)
+            paths.config.write_text('model = "gpt-5.6-sol"\n')
+            stdout = (
+                json.dumps(
+                    {
+                        "type": "item.completed",
+                        "item": {
+                            "type": "collab_tool_call",
+                            "tool": "spawn_agent",
+                            "receiver_thread_ids": ["child-124"],
+                        },
+                    }
+                )
+                + "\n"
+                + json.dumps(
+                    {
+                        "type": "item.completed",
+                        "item": {
+                            "type": "collab_tool_call",
+                            "tool": "wait",
+                            "agents_states": {
+                                "child-124": {
+                                    "status": "completed",
+                                    "message": "NATIVE_DEEPSEEK_OK.",
+                                }
+                            },
+                        },
+                    }
+                )
+                + "\n"
+            )
+            proc = SimpleNamespace(returncode=0, stdout=stdout, stderr="")
+            expected = {
+                "model_provider": manager.PROVIDER,
+                "model": manager.MODEL,
+                "reasoning_effort": manager.EFFORT,
+                "agent_role": manager.ROLE,
+            }
+            with mock.patch.object(manager.subprocess, "run", return_value=proc), mock.patch.object(
+                manager, "wait_for_child_metadata", return_value=expected
+            ):
+                result = manager.native_test(paths, "codex", manager.FLASH_MODEL)
+            self.assertTrue(result["desktop_fresh_session_native"])
+            self.assertEqual(result["child_id"], "child-124")
+
     def test_native_test_rejects_multiple_spawns(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             paths = manager.resolve_paths(directory)
