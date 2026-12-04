@@ -147,3 +147,9 @@ python3 scripts/build_readme_assets.py
 首次使用外部服务时，可以在本机配置页亲自填写 Key；已有配置会复用，密钥存入系统凭据库。只为实际使用的外部服务配置；纯本地处理不需要 Key。页面需要 Node.js 22.18+ 与可用的系统凭据服务，业务运行仍使用原依赖。
 
 安装、状态检查、打开页面和带凭据运行的完整入口见[配置说明](codex-deepseek-subagent/references/api-key-setup.md)。页面保存与业务读取已经接通；不把 Key 发进聊天，也不自动迁移旧文件。
+## 延伸阅读
+
+如果想进一步了解多子 Agent 分工与按任务选模型的思路，可以参考 [Oil Book](https://book.oiloil.org/?utm_source=github&utm_medium=referral&utm_campaign=codex-deepseek-subagent-readme) 中的两篇实战记录：
+
+- [《怎样用好子 Agent》](https://book.oiloil.org/articles/subagent-workflow?utm_source=github&utm_medium=referral&utm_campaign=codex-deepseek-subagent-readme)
+- [《Vibe Coding 如何搭配模型与节省开支》](https://book.oiloil.org/articles/multi-model-routing-and-cost?utm_source=github&utm_medium=referral&utm_campaign=codex-deepseek-subagent-readme)
